@@ -33,3 +33,13 @@ extern motor_group RB;
 extern motor LB1;
 extern motor LB2;
 extern motor_group LB;
+
+extern motor intakeR;
+extern motor intakeL;
+extern motor_group intake;
+
+extern motor sort;
+
+extern motor liftR;
+extern motor liftL;
+extern motor_group lift;
