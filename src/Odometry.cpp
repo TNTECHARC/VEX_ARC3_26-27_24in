@@ -1,32 +1,24 @@
 #include "header.h"
 
 class Odometry {
-  private:
-    double deltaTheta;
-    double deltaR;
-    double deltaL;
-    double deltaHorizontal;
-    double deltaDistance;
-        
-    
-    double deltaX;
-    double deltaY;
-    int radius = 5; // 5 is a placeholder, this is the difference between the two vertical odom pods.
-    rotation Rotation1 = rotation(PORT1);           // ports are interchangeable
-    rotation Rotation2 = rotation(PORT2);
-  
   public:
+    double distance = 5;
+    double radius = 1; // 5 is a placeholder, this is the difference between the two vertical odom pods.
     double stateArray[3] = {0, 0, 0};    // responsible for global x, y, and theta
+  
     double oldLeftPosition = 0;
     double oldRightPosition = 0;
+    double oldHorizontalPosition = 0;
     double newLeftPosition;
     double newRightPosition;
+    double newHorizontalPosition;
+  
     double changeEncoder(double newLeftPosition, double oldLeftPosition);
     double changeEncoder(double newRightPosition, double oldRightPosition);
     double changeEncoder(double newHorizontalPosition, double oldHorizontalPosition);
-    double angleChange(double deltaL, double deltaR, double radius);
+    double angleChange(double deltaL, double deltaR, double distance, double stateArray[]);
     double distanceChange(double deltaL, double deltaR, double radius);
-    double xAndYChanger(double deltaDistance, double angularPosition);
+    double xAndYChanger(double deltaDistance, double stateArray[], double deltaHorizontal);
     
 };
 
@@ -34,7 +26,7 @@ class Odometry {
 This function finds the change in the left, right, and horizonal encoders
 */
 
-double changeEncoder(double position2, double position1) {
+double Odometry::changeEncoder(double position2, double position1) {
   double deltaEncoder;
   deltaEncoder = position2 - position1;
   return deltaEncoder;
@@ -45,9 +37,9 @@ double changeEncoder(double position2, double position1) {
 This function uses radius and the changes in left and right encoders to find the change in angular position
 */
 
-double angleChange(double deltaLeft, double deltaRight, double radius, double stateArray[]) {
+double Odometry::angleChange(double deltaLeft, double deltaRight, double distance, double stateArray[]) {
   double deltaTheta;
-  deltaTheta = (deltaRight - deltaLeft)/radius;
+  deltaTheta = (deltaRight - deltaLeft)/distance;
   stateArray[2] += deltaTheta;
   return stateArray[3];
 }
@@ -56,7 +48,7 @@ double angleChange(double deltaLeft, double deltaRight, double radius, double st
 This function uses radius to find the total distance the left and right odometry wheels went  
 */
 
-double distanceChange(double deltaLeft, double deltaRight, double radius) {
+double Odometry::distanceChange(double deltaLeft, double deltaRight, double radius) {
   double deltaDistance;
   deltaLeft *= radius;
   deltaRight *= radius;
@@ -67,7 +59,7 @@ double distanceChange(double deltaLeft, double deltaRight, double radius) {
 /*
 These two functions use the angular position and distance travelled to find the change in x and y
 */
-double xAndYChanger(double deltaDistance, double stateArray[], double deltaHorizontal) {
+double Odometry::xAndYChanger(double deltaDistance, double stateArray[], double deltaHorizontal) {
   double deltaX;
   double deltaY;
   deltaX = deltaDistance*cos(stateArray[2]);
@@ -86,6 +78,8 @@ This function keeps track of the relevant global values (x, y, and theta)
 */
 
 double update(double global, double delta) {
+
   global += delta;
+
   return global;
 }
